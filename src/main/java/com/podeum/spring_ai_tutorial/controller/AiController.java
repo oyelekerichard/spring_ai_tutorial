@@ -49,4 +49,21 @@ public class AiController {
                 .stream()
                 .content();
     }
+
+    @GetMapping(value = "user-prompt")
+    public Flux<String> userPrompt(@RequestParam String domain, @RequestParam String question){
+         String promptTemplate = """
+                 You are a world class expert in {domain}.
+                 Answer the following question clearly and concisely.
+                 Question: {question}
+                 """;
+
+        return chatClient
+                .prompt()
+                .user(u -> u.text(promptTemplate)
+                        .param("domain", domain)
+                        .param("question", question))
+                .stream()
+                .content();
+    }
 }
