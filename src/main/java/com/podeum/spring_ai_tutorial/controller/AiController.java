@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -20,11 +21,13 @@ public class AiController {
 
     private final ChatClient chatClient;
 
-    @Value("classpath:/prompts.prompt1.st")
+    @Value("classpath:/prompts/prompt1.st")
     private Resource promptResource;
 
     public AiController(ChatClient.Builder chatClient) {
-        this.chatClient = chatClient.defaultSystem("")
+        this.chatClient = chatClient.defaultSystem("You are a helpful AI assistant. " +
+                        "You are to answer the questions related to the given domain. Any question that is asked outside of the domain," +
+                        "decline it by responding to user that 'I specialize in the given domain and i cant answer any query outside it'.")
                                     .build();
     }
 
@@ -51,7 +54,7 @@ public class AiController {
     }
 
     @GetMapping(value = "user-prompt")
-    public Flux<String> userPrompt(@RequestParam String domain, @RequestParam String question){
+    public String userPrompt(@RequestParam String domain, @RequestParam String question){
          String promptTemplate = """
                  You are a world class expert in {domain}.
                  Answer the following question clearly and concisely.
@@ -63,7 +66,19 @@ public class AiController {
                 .user(u -> u.text(promptTemplate)
                         .param("domain", domain)
                         .param("question", question))
-                .stream()
+                .call()
                 .content();
     }
+
+    @GetMapping(value = "str-output")
+    public ActorFilms structuredOutput(){
+
+        return chatClient
+                .prompt()
+                .user("Generate the filmography for a random user")
+                .call()
+                .entity(ActorFilms.class);
+    }
 }
+
+record ActorFilms(String actor, List<String> movies){}
