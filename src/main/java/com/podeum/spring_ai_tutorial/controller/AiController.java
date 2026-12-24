@@ -1,9 +1,12 @@
 package com.podeum.spring_ai_tutorial.controller;
 
 
+import com.podeum.spring_ai_tutorial.dtos.ActorFilms;
+import com.podeum.spring_ai_tutorial.dtos.LanguageAnalysis;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
@@ -13,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -79,6 +81,21 @@ public class AiController {
                 .call()
                 .entity(ActorFilms.class);
     }
+
+    @GetMapping("analyze-language")
+    public LanguageAnalysis analyzeLanguage(@RequestParam String language){
+
+        var converter = new BeanOutputConverter<>(LanguageAnalysis.class);
+        return chatClient
+                .prompt()
+                .user(u -> u.text("""
+                        Analyze the programming language: {language}
+                        
+                        {format}
+                        """).param("language", language)
+                        .param("format", converter.getFormat()))
+                .call()
+                .entity(LanguageAnalysis.class);
+    }
 }
 
-record ActorFilms(String actor, List<String> movies){}
