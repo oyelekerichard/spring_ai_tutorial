@@ -11,9 +11,16 @@ public class AiController {
 
     ChatClient chatClient;
 
+    public AiController(ChatClient chatClient) {
+        this.chatClient = chatClient;
+    }
+
     @GetMapping("askAi/{que}")
     public String askAi(@PathVariable String que){
 
-        return chatClient.prompt().call().content();
+        return chatClient
+                .prompt()
+                .call()
+                .content();
     }
 }
