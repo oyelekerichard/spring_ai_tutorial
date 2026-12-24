@@ -3,11 +3,13 @@ package com.podeum.spring_ai_tutorial.controller;
 
 import com.podeum.spring_ai_tutorial.dtos.ActorFilms;
 import com.podeum.spring_ai_tutorial.dtos.LanguageAnalysis;
+import com.podeum.spring_ai_tutorial.dtos.ProjectIdeas;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -96,6 +99,25 @@ public class AiController {
                         .param("format", converter.getFormat()))
                 .call()
                 .entity(LanguageAnalysis.class);
+    }
+
+    @GetMapping("suggest-projects")
+    public List<ProjectIdeas> parameterizdResponse(@RequestParam String techStack){
+
+        var converter = new BeanOutputConverter<>(
+                new ParameterizedTypeReference<List<ProjectIdeas>>(){}
+        );
+
+        return chatClient
+                .prompt()
+                .user(u -> u.text("""
+                        Suggest 3 project ideas for a developer using stack: {techStack}
+                        
+                        {format}
+                        """).param("techStack", techStack)
+                        .param("format", converter.getFormat()))
+                .call()
+                .entity(new ParameterizedTypeReference<>() {});
     }
 }
 
