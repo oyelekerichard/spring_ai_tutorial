@@ -9,8 +9,8 @@ import org.springframework.context.annotation.Configuration;
 public class AiConfig {
 
     @Bean
-    public ChatClient openAiChatClient(ChatModel chatModel){
-       return ChatClient.create(chatModel);
+    public ChatClient chatClient(ChatClient.Builder chatClient){
+       return chatClient.build();
     }
 
 }
