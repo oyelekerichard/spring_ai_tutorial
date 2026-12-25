@@ -9,3 +9,13 @@ spring:
       chat:
         client:
           enabled: false
+  ai:
+    memory:
+      repository:
+        jdbc:
+          initialize-schema: always
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ai_memory_db
+    username: postgres
+    password: 12345
+    driver-class-name: org.postgresql.Driver
