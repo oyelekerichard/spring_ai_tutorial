@@ -9,6 +9,7 @@ spring:
       chat:
         client:
           enabled: false
+        model: gpt-5.5-sol
   ai:
     memory:
       repository:
