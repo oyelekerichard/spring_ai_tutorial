@@ -2,6 +2,8 @@ package com.podeum.spring_ai_tutorial.tools;
 
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.core.ParameterizedTypeReference;
@@ -14,6 +16,7 @@ import java.util.Map;
 @Slf4j
 public class WeatherTool {
 
+    private static final Logger log = LogManager.getLogger(WeatherTool.class);
     private final RestClient restClient;
 
     public WeatherTool(RestClient.Builder restClient) {
@@ -35,6 +38,7 @@ public class WeatherTool {
 
         Object answer = response != null ? response.get("answer") : null;
 
+        log.info("testing slf4j logging");
         return answer != null ? answer.toString() : String.valueOf(response);
     }
 }

@@ -1,6 +1,7 @@
 package com.podeum.spring_ai_tutorial.controller;
 
 
+import com.podeum.spring_ai_tutorial.services.UserService;
 import com.podeum.spring_ai_tutorial.tools.WeatherTool;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,11 +15,13 @@ public class ToolController {
 
     private final WeatherTool weatherTool;
     private final ChatClient chatClient;
+    private final UserService userService;
 
 
-    public ToolController(WeatherTool weatherTool, ChatClient.Builder chatClient) {
+    public ToolController(WeatherTool weatherTool, ChatClient.Builder chatClient, UserService userService) {
         this.weatherTool = weatherTool;
         this.chatClient = chatClient.build();
+        this.userService = userService;
     }
 
     @GetMapping("/weather")
@@ -28,6 +31,26 @@ public class ToolController {
                 .prompt()
                 .user(query)
                 .tools(weatherTool)
+                .call()
+                .content();
+    }
+
+    @GetMapping("/agent")
+    public String getWeatherHandler(@RequestParam(name = "query") String query) {
+        return chatClient
+                .prompt()
+                .user(query)
+                .tools(weatherTool, userService)
+                .call()
+                .content();
+    }
+
+    @GetMapping("/user")
+    public String getUserInfoHandler(@RequestParam(name = "query") String query) {
+        return chatClient
+                .prompt()
+                .user(query)
+                .tools(userService)
                 .call()
                 .content();
     }
